@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Talk: 金牌推介師</title>
+    <style>
+        /* --- 時尚黑金主題 (Modern Luxury) --- */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1E1E1E;
+            --accent-gold: #D4AF37; /* 香檳金 */
+            --accent-light: #F4E4BC;
+            --text-main: #FFFFFF;
+            --text-sub: #A0A0A0;
+            --success: #4CAF50;
+            --error: #CF6679;
+            --font-serif: 'Playfair Display', 'Times New Roman', serif;
+            --font-sans: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 175, 55, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 20%);
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        /* 卡片容器 */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            border-top: 4px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* 裝飾線條 */
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            pointer-events: none;
+        }
+
+        /* Header */
+        h1 {
+            font-family: var(--font-serif);
+            color: var(--accent-gold);
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        /* SVG Art area */
+        .art-stage {
+            height: 120px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Question & Options */
+        .question-text {
+            font-family: var(--font-serif);
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            min-height: 60px;
+            color: var(--text-main);
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-option {
+            background: transparent;
+            border: 1px solid #444;
+            color: var(--text-sub);
+            padding: 15px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            font-family: var(--font-sans);
+            letter-spacing: 1px;
+        }
+
+        .btn-option:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .btn-option.correct {
+            border-color: var(--accent-gold);
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-option.wrong {
+            border-color: var(--error);
+            color: var(--error);
+            opacity: 0.6;
+        }
+
+        /* Footer Info */
+        .game-info {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            color: #555;
+            font-size: 0.8rem;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.8s ease; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Button */
+        .btn-start {
+            background: var(--accent-gold);
+            color: #121212;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+        .btn-start:hover {
+            background: var(--accent-light);
+            transform: scale(1.05);
+        }
+
+        /* Result Styles */
+        .score-display {
+            font-size: 4rem;
+            font-family: var(--font-serif);
+            color: var(--accent-gold);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="card">
+        <div id="screen-start" class="screen active">
+            <div class="art-stage">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="#D4AF37" stroke-width="1.5">
+                    <path d="M10 80 H90" />
+                    <path d="M15 80 C15 40 30 15 50 15 C70 15 85 40 85 80" />
+                    <circle cx="50" cy="15" r="4" fill="#D4AF37"/>
+                    <path d="M30 80 Q50 90 70 80" opacity="0.5"/>
+                </svg>
+            </div>
+            <h1>Gourmet Talk</h1>
+            <div class="subtitle">金牌推介師的說話藝術</div>
+            <p style="color: #888; margin-bottom: 30px; line-height: 1.8;">
+                精緻的服務不僅在於味蕾，<br>更在於您如何描述這場饗宴。<br>
+                <span style="font-size: 0.8em; color: #555;">(請開啟音效以獲得最佳體驗)</span>
+            </p>
+            <button class="btn-start" onclick="initGame()">開始鑑賞</button>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <div class="art-stage" id="quiz-icon">
+                </div>
+            <div class="question-text" id="q-text">Loading...</div>
+            <div class="options-list" id="q-options">
+                </div>
+            <div class="game-info">
+                <span id="progress-text">01 / 08</span>
+                <span>SCORE: <span id="score-text" style="color:var(--accent-gold)">0</span></span>
+            </div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <div class="art-stage">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="#D4AF37" stroke-width="2">
+                    <circle cx="50" cy="50" r="40" stroke-dasharray="4 4"/>
+                    <path d="M35 50 L45 60 L65 40" />
+                </svg>
+            </div>
+            <h1>Evaluation</h1>
+            <div class="subtitle">評鑑結果</div>
+            <div class="score-display" id="final-score">0</div>
+            <p id="feedback-msg" style="color: #aaa; margin-bottom: 30px;">...</p>
+            <button class="btn-start" onclick="initGame()">重新挑戰</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 題目資料 (源自 LT2-2.docx)
+    // ==========================================
+    const questions = [
+        {
+            q: "為了更專業地為客人點菜，服務員的事前準備工作是？",
+            options: [
+                "檢查餐具是否乾淨",
+                "熟讀菜單，掌握菜式特色",
+                "無須準備，隨心所欲"
+            ],
+            answer: 1, // Index 1 = B
+            iconType: "book"
+        },
+        {
+            q: "作為一名專業侍應，推介新菜時應避免什麼？",
+            options: [
+                "勾勒細節",
+                "強調特色",
+                "過於冗長乏味"
+            ],
+            answer: 2, // Index 2 = C
+            iconType: "speak"
+        },
+        {
+            q: "推介菜品賣點時，以下哪句比較符合專業標準？",
+            options: [
+                "採用優質食材，搭配獨家醬料",
+                "這道菜好吃又便宜",
+                "親！這道不錯吧"
+            ],
+            answer: 0, // Index 0 = A
+            iconType: "star"
+        },
+        {
+            q: "推介「蜜汁叉燒」時，哪句描述最能打動客人？",
+            options: [
+                "這是一款甜甜的叉燒",
+                "色澤金黃，肉質鮮嫩多汁，甜而不膩",
+                "叉燒很多人都喜歡"
+            ],
+            answer: 1, // Index 1 = B
+            iconType: "meat"
+        },
+        {
+            q: "推介「豉油皇炒麵」時，應該強調什麼特點？",
+            options: [
+                "這道麵條炒得很油",
+                "香氣濃郁，麵條爽滑入味",
+                "這是我的童年回憶"
+            ],
+            answer: 1, // Index 1 = B
+            iconType: "noodle"
+        },
+        {
+            q: "要簡短介紹「蒸石斑魚」，哪句最恰當？",
+            options: [
+                "這條石斑魚很貴",
+                "這魚很好吃",
+                "選用新鮮石斑，清蒸保留魚肉鮮甜"
+            ],
+            answer: 2, // Index 2 = C
+            iconType: "fish"
+        },
+        {
+            q: "推薦菜式時，運用怎樣的語氣最恰當？",
+            options: [
+                "冷淡隨便",
+                "熱情且自信",
+                "語氣刻板"
+            ],
+            answer: 1, // Index 1 = B
+            iconType: "face"
+        },
+        {
+            q: "推薦時怎樣說才能讓客人更有期待感？",
+            options: [
+                "強調選料新鮮與師傅獨特的烹調技巧",
+                "細述食材的背景故事",
+                "少說話，多留想像空間"
+            ],
+            answer: 0, // Index 0 = A
+            iconType: "sparkle"
+        }
+    ];
+
+    // ==========================================
+    // 核心音效系統 (Web Audio API - Elegant Tones)
+    // ==========================================
+    let audioCtx = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function playTone(type) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+
+        if (type === 'correct') {
+            // 優雅的和弦 (Major chord arpeggio)
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+            
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            
+            osc.start(now);
+            osc.stop(now + 0.6);
+
+        } else if (type === 'wrong') {
+            // 低沈的提示音
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+            
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            
+            osc.start(now);
+            osc.stop(now + 0.3);
+        } else if (type === 'select') {
+            // 清脆的點擊聲
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.05);
+        }
+        
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+    }
+
+    // ==========================================
+    // 遊戲邏輯
+    // ==========================================
+    let currentIdx = 0;
+    let score = 0;
+    let canAnswer = true;
+
+    function initGame() {
+        initAudio();
+        currentIdx = 0;
+        score = 0;
+        canAnswer = true;
+        showScreen('screen-quiz');
+        loadQuestion();
+    }
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function loadQuestion() {
+        const data = questions[currentIdx];
+        
+        // 更新進度與分數
+        document.getElementById('progress-text').innerText = 
+            `0${currentIdx + 1} / 0${questions.length}`;
+        document.getElementById('score-text').innerText = score;
+
+        // 更新題目
+        document.getElementById('q-text').innerText = data.q;
+        
+        // 更新圖示
+        document.getElementById('quiz-icon').innerHTML = getSVG(data.iconType);
+
+        // 生成選項
+        const container = document.getElementById('q-options');
+        container.innerHTML = '';
+        
+        data.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.innerText = optText;
+            btn.onclick = () => checkAnswer(idx, btn);
+            container.appendChild(btn);
+        });
+
+        canAnswer = true;
+    }
+
+    function checkAnswer(selectedIdx, btn) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const data = questions[currentIdx];
+        const isCorrect = (selectedIdx === data.answer);
+        const options = document.querySelectorAll('.btn-option');
+
+        if (isCorrect) {
+            btn.classList.add('correct');
+            playTone('correct');
+            score += 100;
+            document.getElementById('score-text').innerText = score;
+        } else {
+            btn.classList.add('wrong');
+            options[data.answer].classList.add('correct'); // 顯示正確答案
+            playTone('wrong');
+        }
+
+        setTimeout(() => {
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }, 1200);
+    }
+
+    function endGame() {
+        showScreen('screen-result');
+        document.getElementById('final-score').innerText = score;
+        
+        const msg = document.getElementById('feedback-msg');
+        if (score === 800) {
+            playTone('correct');
+            msg.innerHTML = "Perfect!<br>您就是我們尋找的金牌推介師。";
+        } else if (score >= 600) {
+            msg.innerHTML = "Excellent.<br>您的專業素養令人印象深刻。";
+        } else {
+            msg.innerHTML = "Keep Trying.<br>熟讀菜單是專業的第一步。";
+        }
+    }
+
+    // ==========================================
+    // 時尚線條風 SVG 生成器
+    // ==========================================
+    function getSVG(type) {
+        const color = "#D4AF37"; // Gold
+        const common = `width="80" height="80" viewBox="0 0 100 100" fill="none" stroke="${color}" stroke-width="1.2"`;
+        
+        const paths = {
+            book: `<rect x="25" y="15" width="50" height="70" /><path d="M35 15 V85 M25 25 H75 M40 35 H65 M40 50 H65" />`,
+            speak: `<path d="M20 50 Q20 20 50 20 T80 50 V70 H60 L50 85 L40 70 H20 Z" /><circle cx="35" cy="50" r="2" fill="${color}"/><circle cx="50" cy="50" r="2" fill="${color}"/><circle cx="65" cy="50" r="2" fill="${color}"/>`,
+            star: `<path d="M50 15 L60 38 L85 40 L65 55 L72 80 L50 65 L28 80 L35 55 L15 40 L40 38 Z" />`,
+            meat: `<rect x="20" y="30" width="60" height="40" rx="10" /><path d="M30 30 V70 M50 30 V70 M70 30 V70" opacity="0.5"/><path d="M20 50 H80" opacity="0.5"/>`,
+            noodle: `<path d="M20 70 Q50 90 80 70" /><path d="M30 40 Q40 10 50 40 T70 40" /><path d="M25 45 Q35 15 45 45 T65 45" /><rect x="20" y="70" width="60" height="10" />`,
+            fish: `<path d="M80 50 Q60 20 20 50 Q60 80 80 50 Z" /><path d="M80 50 L95 35 V65 Z" /><circle cx="35" cy="45" r="2" fill="${color}"/>`,
+            face: `<circle cx="50" cy="50" r="35" /><path d="M35 40 H45 M55 40 H65" /><path d="M35 65 Q50 75 65 65" />`,
+            sparkle: `<path d="M50 10 L55 40 L85 45 L55 50 L50 80 L45 50 L15 45 L45 40 Z" />`
+        };
+        
+        return `<svg ${common}>${paths[type] || paths.star}</svg>`;
+    }
+</script>
+
+</body>
+</html>
